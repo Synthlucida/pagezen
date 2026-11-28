@@ -1872,7 +1872,7 @@ function getDefaultState(){
   contact: {
     enabled: false,          // zobrazit kontaktní formulář na hlavní stránce (za FAQ, před patičkou)
     heading: T("Kontaktujte nás","Get in touch"),
-    subtitle: T("Napište nám a ozveme se co nejdřív.","Send us a message and we\\'ll get back to you soon."),
+    subtitle: T("Napište nám a ozveme se co nejdřív.","Send us a message and we'll get back to you soon."),
     includePhone: false,     // přidat nepovinné pole "Telefon"
     provider: 'formspree',   // 'formspree' | 'web3forms' | 'netlify' | 'mailto' — kam se formulář odesílá
     formspreeId: '',         // ID formuláře z formspree.io (za lomítkem v adrese formspree.io/f/XXXX)
@@ -1979,7 +1979,7 @@ function getDefaultState(){
   },
   notFound: {
     heading: T("Stránka nenalezena","Page not found"),
-    text: T("Stránka, kterou hledáš, tu bohužel není — možná byla přesunuta nebo už neexistuje.","The page you\\'re looking for isn\\'t here — it may have been moved or no longer exists."),
+    text: T("Stránka, kterou hledáš, tu bohužel není — možná byla přesunuta nebo už neexistuje.","The page you're looking for isn't here — it may have been moved or no longer exists."),
     buttonText: T("Zpět na hlavní stránku","Back to homepage")
   },
   cookieBanner: {
@@ -2772,7 +2772,8 @@ ${T("      <div class=\"fieldset-title\">Základní info</div>","      <div clas
       ${field(T("Název webu / značka","Website name / brand"), `<input type="text" data-bind="brand" value="${escapeAttr(state.brand)}">`)}
       ${field(T("Titulek stránky (&lt;title&gt;)","Page title (&lt;title&gt;)"), `<input type="text" data-bind="title" value="${escapeAttr(state.title)}">`)}
       ${field(T("Meta popis (SEO, cca 150 znaků)","Meta description (SEO, approx. 150 characters)"), `<textarea data-bind="description">${escapeHtml(state.description)}</textarea>`)}
-      ${field(T("Doména (pro canonical / OG)","Domain (for canonical / OG)"), `<input type="text" data-bind="domain" value="${escapeAttr(state.domain)}">`)}
+      ${field(T("Doména (pro canonical / OG)","Domain (for canonical / OG)"), `<input type="text" data-bind="domain" value="${escapeAttr(state.domain)}" placeholder="https://mujweb.cz/">`)}
+${T('      <p class="wz-hint" style="margin:-8px 0 0;font-size:11.5px;color:var(--ui-text-dim);line-height:1.5;">Skutečná adresa, na které web poběží (např. https://mujweb.cz/). Dokud tu necháš vzorovou adresu, canonical a og:url se do webu nevloží — jinak by ukazovaly na cizí web.</p>','      <p class="wz-hint" style="margin:-8px 0 0;font-size:11.5px;color:var(--ui-text-dim);line-height:1.5;">The real address your site will live at (e.g. https://mysite.com/). While the sample address is here, canonical and og:url are left out of the site — otherwise they would point to someone else\'s site.</p>')}
     </div>
 
     <div class="fieldset">
@@ -3715,7 +3716,7 @@ function bindCustomCodeInputs(){
 }
 
 function ensureLandingDefaults(sec){
-  if (sec.landingSubtitle === undefined) sec.landingSubtitle = T("Krátký doplňující text pod hlavním nadpisem téhle stránky.","Short supporting text below this page\\'s main heading.");
+  if (sec.landingSubtitle === undefined) sec.landingSubtitle = T("Krátký doplňující text pod hlavním nadpisem téhle stránky.","Short supporting text below this page's main heading.");
   if (sec.landingCtaText === undefined) sec.landingCtaText = '';
   if (sec.landingCtaUrl === undefined) sec.landingCtaUrl = '';
   if (sec.landingCtaNewTab === undefined) sec.landingCtaNewTab = false;
@@ -4552,7 +4553,7 @@ function buildServiceWorkerJS(s){
   const filesJs = files.map(f => '  ' + JSON.stringify(f)).join(',\n');
 
   return `// ==========================================
-// Service worker — ${String(s.brand || '').replace(/[\r\n]+/g, ' ')}
+// Service worker — ${String(s.brand || '').replace(/[\r\n\u2028\u2029]+/g, ' ')}
 // Vygenerováno Layout generátorem.
 // DŮLEŽITÉ: při KAŽDÉ nové verzi webu zvyš hodnotu pole "Verze cache"
 // v generátoru (a znovu stáhni sw.js) - jinak si prohlížeč může držet
@@ -4636,8 +4637,32 @@ self.addEventListener('fetch', (event) => {
 `;
 }
 
+// review 11/2026 (canonical): základní adresa webu pro canonical, og:url, sitemapu a robots.txt.
+// Doplní chybějící https://, odstraní ?…/#… a koncové index.html a zajistí lomítko na konci —
+// dřív z "mujweb.cz" vznikl relativní canonical "mujweb.cz/", který Google vyhodnotí špatně.
+function siteBaseUrl(s){
+  let d = String((s && s.domain) || '').trim();
+  if (!d) return 'https://example.com/';
+  if (!/^https?:\/\//i.test(d)) d = 'https://' + d.replace(/^\/+/, '');
+  d = d.replace(/[?#].*$/, '').replace(/\/index\.html?$/i, '/');
+  return d.replace(/\/?$/, '/');
+}
+// Je doména opravdu vyplněná? Se vzorovou adresou (tvuj-web.cz, your-website.com, example.com)
+// by canonical ukazoval na cizí web a Google by stránku mohl vyřadit jako kopii.
+function siteDomainIsReal(s){
+  return !/^https?:\/\/(www\.)?(tvuj-web\.cz|your-website\.com|example\.com)\/$/i.test(siteBaseUrl(s));
+}
+function canonicalTag(s, url){
+  return siteDomainIsReal(s)
+    ? `<link rel="canonical" href="${escapeAttr(url)}">`
+    : T('<!-- canonical: vyplň v generátoru skutečnou doménu webu (Základní info → Doména) -->','<!-- canonical: fill in your real domain in the generator (Basic info → Domain) -->');
+}
+function ogUrlTag(s, url){
+  return siteDomainIsReal(s) ? `<meta property="og:url" content="${escapeAttr(url)}">` : '';
+}
+
 function buildSitemapXML(s){
-  const domain = (s.domain || 'https://example.com/').trim().replace(/\/?$/, '/');
+  const domain = siteBaseUrl(s);
   const lastmod = (s.sitemap.lastmod || new Date().toISOString().slice(0,10)).trim();
   const extra = (s.sitemap.extraUrls || '')
     .split('\n').map(l => l.trim()).filter(Boolean)
@@ -4661,7 +4686,7 @@ ${urlEntries}
 }
 
 function buildRobotsTXT(s){
-  const domain = (s.domain || 'https://example.com/').trim().replace(/\/?$/, '/');
+  const domain = siteBaseUrl(s);
   return `User-agent: *
 Allow: /
 
@@ -5676,7 +5701,7 @@ function eshopUnlockScript(){
 // platba a odemykání digitálních produktů. Generuje se jen v režimu eshopu
 // (state.mode === 'eshop'), viz exportAllBtn a buildCurrentPreviewHTML.
 function buildCartPageHTML(s, customSectionsData, homeFilename){
-  const domain = (s.domain || 'https://example.com/').trim().replace(/\/?$/, '/');
+  const domain = siteBaseUrl(s);
   const pageUrl = domain.replace(/\/$/, '') + '/' + CART_FILENAME;
   const navLinksData = buildNavLinksData(s, customSectionsData, { isHome: false, homeFilename });
   const sideNavHtml = renderSideNavHtml(s, navLinksData, { isHome: false, homeFilename, currentSlug: '' });
@@ -5719,12 +5744,11 @@ ${eshopDigitalUnlockSectionHtml(s)}`;
 
 <title>${T("Košík","Cart")} — ${escapeHtml(s.brand)}</title>
 <meta name="description" content="${T("Košík a objednávka","Cart and order")} — ${escapeAttr(s.brand)}">
-<link rel="canonical" href="${escapeAttr(pageUrl)}">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${escapeAttr(s.brand)}">
 <meta property="og:title" content="${T("Košík","Cart")} — ${escapeAttr(s.brand)}">
-<meta property="og:url" content="${escapeAttr(pageUrl)}">
+${ogUrlTag(s, pageUrl)}
 <meta property="og:locale" content="${T('cs_CZ','en_US')}">
 <meta name="robots" content="noindex, follow">
 <meta name="generator" content="SYNTHLUCIDA PageZen — https://synthlucida.com">
@@ -6315,7 +6339,7 @@ function buildSiteHTML(s){
           <p>${richText(f.a)}</p>
         </details>`).join('');
 
-  const domain = (s.domain || 'https://example.com/').trim().replace(/\/?$/, '/');
+  const domain = siteBaseUrl(s);
   const customSectionsData = computeCustomSectionsData(s);
   const homeFilename = getHomeFilename(s);
 
@@ -6406,7 +6430,7 @@ ${T("<html lang=\"cs\">","<html lang=\"en\">")}
 
 <title>${escapeHtml(s.title)}</title>
 <meta name="description" content="${escapeAttr(s.description)}">
-<link rel="canonical" href="${escapeAttr(domain)}">
+${canonicalTag(s, domain)}
 ${T("<!-- TODO: až bude i AJ verze, přidej:","<!-- TODO: if you add a translated version of this site, add:")}
 ${T("<link rel=\"alternate\" hreflang=\"cs\" href=\"","<link rel=\"alternate\" hreflang=\"en\" href=\"")}${escapeAttr(domain)}">
 ${T("<link rel=\"alternate\" hreflang=\"en\" href=\"","<link rel=\"alternate\" hreflang=\"cs\" href=\"")}${escapeAttr(domain)}${T("en/\">","cs/\">")}
@@ -6417,7 +6441,7 @@ ${T("<link rel=\"alternate\" hreflang=\"en\" href=\"","<link rel=\"alternate\" h
 <meta property="og:site_name" content="${escapeAttr(s.brand)}">
 <meta property="og:title" content="${escapeAttr(s.title)}">
 <meta property="og:description" content="${escapeAttr(s.description)}">
-<meta property="og:url" content="${escapeAttr(domain)}">
+${ogUrlTag(s, domain)}
 <meta property="og:image" content="${escapeAttr(domain)}og-image.png">
 ${T("<meta property=\"og:locale\" content=\"cs_CZ\">","<meta property=\"og:locale\" content=\"en_US\">")}
 <meta name="twitter:card" content="summary_large_image">
@@ -6596,7 +6620,7 @@ ${customBodyEndHtml(s)}
    GENEROVÁNÍ VÝSLEDNÉHO STATICKÉHO HTML — vlastní (samostatná) stránka
    ============================================================ */
 function buildSectionPageHTML(s, sec, customSectionsData, homeFilename){
-  const domain = (s.domain || 'https://example.com/').trim().replace(/\/?$/, '/');
+  const domain = siteBaseUrl(s);
   const pageUrl = domain.replace(/\/$/, '') + '/' + sec.filename;
   const description = metaDescriptionText((sec.type === 'landing' ? sec.landingSubtitle : sec.text) || s.description || '');
   const standalone = !!sec.standalone;
@@ -6651,13 +6675,13 @@ ${(sec.landingCards && sec.landingCards.length) ? `
 
 <title>${escapeHtml(sec.title)} — ${escapeHtml(s.brand)}</title>
 <meta name="description" content="${escapeAttr(description)}">
-<link rel="canonical" href="${escapeAttr(pageUrl)}">
+${canonicalTag(s, pageUrl)}
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${escapeAttr(s.brand)}">
 <meta property="og:title" content="${escapeAttr(sec.title)} — ${escapeAttr(s.brand)}">
 <meta property="og:description" content="${escapeAttr(description)}">
-<meta property="og:url" content="${escapeAttr(pageUrl)}">
+${ogUrlTag(s, pageUrl)}
 <meta property="og:image" content="${escapeAttr(domain)}og-image.png">
 ${T("<meta property=\"og:locale\" content=\"cs_CZ\">","<meta property=\"og:locale\" content=\"en_US\">")}
 <meta name="twitter:card" content="summary_large_image">
@@ -6797,7 +6821,7 @@ ${customBodyEndHtml(s)}
 // stejná kostra jako u vlastních podstránek, ale hlavní obsah je filtrovaná sekce
 // produktů (jen produkty patřící do dané kategorie), včetně skriptu košíku.
 function buildEshopCategoryPageHTML(s, cat, customSectionsData, homeFilename){
-  const domain = (s.domain || 'https://example.com/').trim().replace(/\/?$/, '/');
+  const domain = siteBaseUrl(s);
   const pageUrl = domain.replace(/\/$/, '') + '/' + cat.filename;
   const heading = cat.label || T('Kategorie','Category');
   const description = metaDescriptionText(cat.intro || s.description || '');
@@ -6820,13 +6844,13 @@ ${T("<html lang=\"cs\">","<html lang=\"en\">")}
 
 <title>${escapeHtml(heading)} — ${escapeHtml(s.brand)}</title>
 <meta name="description" content="${escapeAttr(description)}">
-<link rel="canonical" href="${escapeAttr(pageUrl)}">
+${canonicalTag(s, pageUrl)}
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${escapeAttr(s.brand)}">
 <meta property="og:title" content="${escapeAttr(heading)} — ${escapeAttr(s.brand)}">
 <meta property="og:description" content="${escapeAttr(description)}">
-<meta property="og:url" content="${escapeAttr(pageUrl)}">
+${ogUrlTag(s, pageUrl)}
 <meta property="og:image" content="${escapeAttr(domain)}og-image.png">
 ${T("<meta property=\"og:locale\" content=\"cs_CZ\">","<meta property=\"og:locale\" content=\"en_US\">")}
 <meta name="twitter:card" content="summary_large_image">
@@ -6900,7 +6924,7 @@ function buildPrivacyPageHTML(s, customSectionsData, homeFilename){
       formspree: T("Odeslání zpráv technicky zajišťuje třetí strana <b>Formspree, Inc.</b> (USA) — více v jejich <a href=\"https://formspree.io/legal/privacy-policy/\" target=\"_blank\" rel=\"noopener\">zásadách ochrany osobních údajů</a>.","Submitting messages is technically handled by the third party <b>Formspree, Inc.</b> (USA) — see their <a href=\"https://formspree.io/legal/privacy-policy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> for more."),
       web3forms: T("Odeslání zpráv technicky zajišťuje třetí strana <b>Web3Forms</b> — více v jejich <a href=\"https://web3forms.com/privacy\" target=\"_blank\" rel=\"noopener\">zásadách ochrany osobních údajů</a>.","Submitting messages is technically handled by the third party <b>Web3Forms</b> — see their <a href=\"https://web3forms.com/privacy\" target=\"_blank\" rel=\"noopener\">privacy policy</a> for more."),
       netlify: T("Web je nasazený na platformě <b>Netlify, Inc.</b> (USA), která technicky zajišťuje doručení zpráv z formuláře — více v jejich <a href=\"https://www.netlify.com/privacy/\" target=\"_blank\" rel=\"noopener\">zásadách ochrany osobních údajů</a>.","This site is deployed on <b>Netlify, Inc.</b> (USA), which technically handles delivery of messages from the form — see their <a href=\"https://www.netlify.com/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> for more."),
-      mailto: T("Zpráva se odesílá přímo jako e-mail z tvého zařízení — neprochází přes žádnou třetí stranu ani přes server tohoto webu.","Your message is sent directly as an email from your own device — it does not pass through any third party or through this site\\'s server.")
+      mailto: T("Zpráva se odesílá přímo jako e-mail z tvého zařízení — neprochází přes žádnou třetí stranu ani přes server tohoto webu.","Your message is sent directly as an email from your own device — it does not pass through any third party or through this site's server.")
     };
     processorHtml = `<p>${providerInfo[contact.provider] || ''}</p>`;
   } else {
@@ -6949,7 +6973,7 @@ ${T("        <li>podat stížnost u <a href=\"https://www.uoou.cz\" target=\"_bl
       </ul>
 
       <h2>${processorHtml ? '7' : '6'}${T(". Kontakt</h2>",". Contact</h2>")}
-      <p>${contactEmail ? `${T("S žádostmi týkajícími se svých osobních údajů nás kontaktuj na <a href=\"mailto:","For requests regarding your personal data, contact us at <a href=\"mailto:")}${escapeAttr(contactEmail)}">${escapeHtml(contactEmail)}</a>.` : T("Kontaktní e-mail pro dotazy k osobním údajům zatím není vyplněný.","A contact email for privacy-related requests hasn\\'t been set yet.")}</p>
+      <p>${contactEmail ? `${T("S žádostmi týkajícími se svých osobních údajů nás kontaktuj na <a href=\"mailto:","For requests regarding your personal data, contact us at <a href=\"mailto:")}${escapeAttr(contactEmail)}">${escapeHtml(contactEmail)}</a>.` : T("Kontaktní e-mail pro dotazy k osobním údajům zatím není vyplněný.","A contact email for privacy-related requests hasn't been set yet.")}</p>
 
       ${extraHtml}
 
@@ -6968,6 +6992,7 @@ ${T("<html lang=\"cs\">","<html lang=\"en\">")}
 <meta name="theme-color" content="${s.accent}">
 
 ${T("<title>Zásady ochrany osobních údajů — ","<title>Privacy Policy — ")}${escapeHtml(s.brand)}</title>
+${canonicalTag(s, siteBaseUrl(s) + 'privacy.html')}
 <meta name="robots" content="index, follow">
 <meta name="generator" content="PageZen">
 
@@ -7110,9 +7135,10 @@ function dataUrlToBlobUrl(dataUrl){
 }
 function previewStateForFrame(){
   const used = new Set();
+  const sandboxed = previewNeedsSandbox(); // izolovaný náhled cizí blob: adresy nenačte
   const json = JSON.stringify(state, (key, value) => {
     // fileData digitálních produktů se do náhledu nevkládá (jen šifra) a počítá se z něj podpis šifry — musí zůstat beze změny.
-    if (key !== 'fileData' && typeof value === 'string' && value.length >= PREVIEW_BLOB_MIN && value.startsWith('data:')){
+    if (!sandboxed && key !== 'fileData' && typeof value === 'string' && value.length >= PREVIEW_BLOB_MIN && value.startsWith('data:')){
       const u = dataUrlToBlobUrl(value);
       used.add(u);
       return u;
@@ -7152,7 +7178,7 @@ function buildCurrentPreviewHTML(){
 function updatePreview(){
   clearTimeout(previewTimer);
   previewTimer = setTimeout(() => {
-    frame.srcdoc = buildCurrentPreviewHTML();
+    setPreviewSrcdoc(buildCurrentPreviewHTML());
     autosaveState();
   }, 120);
   scheduleHistorySnapshot();
@@ -7315,22 +7341,54 @@ document.addEventListener('keydown', (e) => {
 // když uživatel v náhledu klikne na odkaz vedoucí na hlavní nebo vlastní
 // stránku webu, místo skutečné (a v náhledu nefunkční) navigace na .html soubor
 // sem přijde jen jméno souboru a my podle něj do iframu vložíme vygenerovaný obsah.
-let pendingPreviewHash = '';
-frame.addEventListener('load', () => {
-  if (!pendingPreviewHash) return;
-  const hash = pendingPreviewHash;
-  pendingPreviewHash = '';
-  try {
-    const el = frame.contentDocument.querySelector(hash);
-    if (el) el.scrollIntoView();
-  } catch (err) { /* sandboxed srcdoc — ignore */ }
+// review 11/2026: PageZen teď běží na synthlucida.com — na stejné doméně jako ostatní appky.
+// Vlastní kód (HTML/JS ze sekce "Vlastní kód", třeba cizí widget nebo kód z načteného
+// projektu) by v náhledu běžel přímo na této doméně a mohl by číst data ostatních appek.
+// Proto se náhled s vlastním kódem spouští v izolaci (sandbox = vlastní uzavřený původ).
+// Bez vlastního kódu zůstává náhled beze změny (funguje v něm i YouTube/Vimeo přehrávač).
+// Izolovaný náhled nemá úložiště prohlížeče — košík a cookie lišta v něm proto používají
+// náhradní paměť, kterou drží appka (jen po dobu práce, do skutečného úložiště nic nejde).
+const PREVIEW_SANDBOX_FLAGS = 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads';
+const previewStore = {};
+function previewNeedsSandbox(s){
+  const cc = (s || state).customCode;
+  return !!cc && typeof cc === 'object' && ['headHtml','bodyEndHtml'].some(k => typeof cc[k] === 'string' && cc[k].trim());
+}
+function previewStoreShim(){
+  return `<script>(function(){var d=${jsonForScript(previewStore)};function send(k,v){try{parent.postMessage({__wzPreviewStore:true,k:k,v:v},'*');}catch(e){}}
+var api={getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null;},setItem:function(k,v){k=String(k);v=String(v);d[k]=v;send(k,v);},removeItem:function(k){k=String(k);delete d[k];send(k,null);},clear:function(){Object.keys(d).forEach(function(k){send(k,null);});d={};},key:function(i){return Object.keys(d)[i]||null;}};
+Object.defineProperty(api,'length',{get:function(){return Object.keys(d).length;}});
+try{Object.defineProperty(window,'localStorage',{value:api,configurable:true});}catch(e){}})();<\/script>`;
+}
+function previewHtmlWithScroll(html, hash){
+  if (!/^#[a-z0-9_-]+$/i.test(hash || '')) return html;
+  const id = JSON.stringify(hash.slice(1));
+  return html + `<script>(function(){function go(){var e=document.getElementById(${id});if(e)e.scrollIntoView();}go();window.addEventListener('load',go);})();<\/script>`;
+}
+function setPreviewSrcdoc(html, hash){
+  if (previewNeedsSandbox()){
+    frame.setAttribute('sandbox', PREVIEW_SANDBOX_FLAGS);
+    const shim = previewStoreShim();
+    html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + shim) : shim + html;
+  } else {
+    frame.removeAttribute('sandbox');
+  }
+  frame.srcdoc = previewHtmlWithScroll(html, hash);
+}
+window.addEventListener('message', (e) => {
+  if (!e.data || e.data.__wzPreviewStore !== true || e.source !== frame.contentWindow) return;
+  const k = e.data.k, v = e.data.v;
+  if (typeof k !== 'string' || k.length > 100) return;
+  if (v === null) { delete previewStore[k]; return; }
+  if (typeof v !== 'string' || v.length > 500000 || Object.keys(previewStore).length > 50) return;
+  previewStore[k] = v;
 });
 
 window.addEventListener('message', (e) => {
   if (!e.data || !e.data.__webzenPreviewNav) return;
   if (e.source !== frame.contentWindow) return; // jen zprávy z vlastního náhledu
   const filename = String(e.data.filename || '');
-  const hash = e.data.hash || '';
+  const hash = String(e.data.hash || '');
   let target;
   if (filename === getHomeFilename(state)) target = null;
   else if (filename === '404.html') target = 'notfound';
@@ -7345,16 +7403,19 @@ window.addEventListener('message', (e) => {
       target = 'ecat:' + ci;
     } else return;
   }
-  pendingPreviewHash = hash;
   previewSectionIndex = target;
   updatePreviewIndicator();
-  frame.srcdoc = buildCurrentPreviewHTML();
+  setPreviewSrcdoc(buildCurrentPreviewHTML(), hash);
 });
 
 /* ============================================================
    ULOŽENÍ / NAČTENÍ PRÁCE (aby se nepřišlo o rozpracovaný web)
    ============================================================ */
-const STORAGE_KEY = 'layoutGenerator.state.v1';
+// review 11/2026: na synthlucida.com běží i WEBZEN (stejný základ kódu, stejné klíče) — vlastní
+// klíče zabrání tomu, aby si obě appky navzájem přepisovaly rozpracovaný projekt. Jinde
+// (např. verze z Microsoft Store) zůstávají původní klíče, ať se nikomu neztratí uložená práce.
+const PZ_OWN_STORAGE = /(^|\.)synthlucida\.com$/i.test(location.hostname);
+const STORAGE_KEY = PZ_OWN_STORAGE ? 'pagezen.state.v1' : 'layoutGenerator.state.v1';
 const autosaveStatusEl = document.getElementById('autosaveStatus');
 
 function formatTime(d){
@@ -7365,7 +7426,7 @@ function formatTime(d){
 // v tom případě se automaticky ukládá do IndexedDB prohlížeče, která pojme
 // mnohem víc. V localStorage pak zůstane jen značka, že je záloha v IndexedDB.
 const STORAGE_IDB_FLAG = STORAGE_KEY + '.inIndexedDB';
-const AUTOSAVE_IDB_NAME = 'webzenith-autosave';
+const AUTOSAVE_IDB_NAME = PZ_OWN_STORAGE ? 'pagezen-autosave' : 'webzenith-autosave';
 const AUTOSAVE_IDB_STORE = 'kv';
 let autosaveInIdb = false;
 try { autosaveInIdb = !!localStorage.getItem(STORAGE_IDB_FLAG); } catch (err) {}
@@ -7463,12 +7524,30 @@ function restoreAutosaveFromIdb(){
 // mohl číst data ostatních appek na stejné doméně.
 function sanitizeLoadedState(s){
   const def = getDefaultState();
+  // review 11/2026: poškozená záloha nebo soubor (např. "faq": null, "cards": [null, 5],
+  // "footer": null) dřív shodily celý editor hned při startu. Seznamy a skupiny nastavení
+  // se srovnají podle výchozího tvaru; chybějící vnořená pole se doplní z výchozích hodnot.
+  (function fixShape(obj, d){
+    Object.keys(d).forEach(k => {
+      const dv = d[k], v = obj[k];
+      if (v === undefined) { obj[k] = dv; return; }
+      if (Array.isArray(dv)) {
+        obj[k] = Array.isArray(v) ? v.filter(x => x && typeof x === 'object' && !Array.isArray(x)) : dv;
+      } else if (dv && typeof dv === 'object') {
+        if (!v || typeof v !== 'object' || Array.isArray(v)) obj[k] = dv;
+        else fixShape(v, dv);
+      } else if (typeof dv === 'string' && typeof v !== 'string') {
+        obj[k] = (v == null) ? '' : (typeof v === 'object' ? dv : String(v));
+      }
+    });
+  })(s, def);
   const HEX = /^#[0-9a-f]{3,8}$/i;
   ['accent','glow','bg1','bg2'].forEach(k => { if (!HEX.test(String(s[k] ?? '').trim())) s[k] = def[k]; });
   ['fontBody','fontDisplay'].forEach(k => {
     s[k] = (typeof s[k] === 'string') ? s[k].replace(/[<>{};\\\r\n]/g, '') : def[k];
     if (!s[k].trim()) s[k] = def[k];
   });
+  if (typeof s.domain !== 'string' || (/^\s*[a-z][a-z0-9+.-]*:/i.test(s.domain) && !/^\s*https?:\/\//i.test(s.domain))) s.domain = '';
   const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
   if (!s.iconsCrop || typeof s.iconsCrop !== 'object') s.iconsCrop = def.iconsCrop;
   else ['x','y','zoom'].forEach(k => { s.iconsCrop[k] = num(s.iconsCrop[k], def.iconsCrop[k]); });
@@ -7573,7 +7652,7 @@ document.getElementById('loadProjectFile').addEventListener('change', (e) => {
       updatePreview();
       if (autosaveStatusEl) autosaveStatusEl.textContent = `${T("Projekt načten ze souboru ","Project loaded from file ")}${formatTime(new Date())}`;
     }catch(err){
-      alert(T("Soubor se nepodařilo načíst — zkontroluj, že jde o .json export z tohoto generátoru.","Failed to load the file — check that it\\'s a .json export from this generator."));
+      alert(T("Soubor se nepodařilo načíst — zkontroluj, že jde o .json export z tohoto generátoru.","Failed to load the file — check that it's a .json export from this generator."));
       console.warn(T("Načtení projektu selhalo:","Failed to load project:"), err);
       // review 09/2026: poškozený soubor nenechá editor napůl načtený - vrátí se předchozí stav
       state = stateBeforeLoad;
