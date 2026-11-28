@@ -571,6 +571,7 @@
       <button type="button" class="mode-toggle-btn" data-mode="eshop" data-t-title-cs="Odlehčený eshop s košíkem a platbou" data-t-title-en="Lightweight shop with cart and payment">🛒 <span class="btn-label" data-t-cs="Eshop" data-t-en="Shop"></span></button>
     </div>
     <div class="topbar-spacer"></div>
+    <a class="save-btn home-btn" id="hubBtn" href="https://synthlucida.com/hub.html" data-t-title-cs="Všechny appky SYNTHLUCIDA (hub)" data-t-title-en="All SYNTHLUCIDA apps (hub)">🏠 <span class="btn-label">Hub</span></a>
     <button class="save-btn" id="undoBtn" data-t-title-cs="Zpět (Ctrl+Z)" data-t-title-en="Undo (Ctrl+Z)" disabled>↶ <span class="btn-label" data-t-cs="Zpět" data-t-en="Undo"></span></button>
     <button class="save-btn" id="redoBtn" data-t-title-cs="Vpřed (Ctrl+Shift+Z)" data-t-title-en="Redo (Ctrl+Shift+Z)" disabled>↷ <span class="btn-label" data-t-cs="Vpřed" data-t-en="Redo"></span></button>
     <span class="autosave-status" id="autosaveStatus"></span>
@@ -1750,6 +1751,12 @@ document.getElementById('privacyModalContent').innerHTML = T(PRIVACY_HTML_CS, PR
   btn.textContent = LANG === 'cs' ? '🌐 English version' : '🌐 Česká verze';
   btn.title = LANG === 'cs' ? 'Switch to English version' : 'Přepnout na českou verzi';
   btn.addEventListener('click', () => setLang(other));
+})();
+
+/* ---------- tlačítko Hub: odkaz podle jazyka appky ---------- */
+(function(){
+  const a = document.getElementById('hubBtn');
+  if (a) a.href = T('https://synthlucida.com/hub-cz.html', 'https://synthlucida.com/hub.html');
 })();
 
 
