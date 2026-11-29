@@ -598,7 +598,7 @@
     <p>PageZen is a free browser-based tool for building a website or a small online shop without coding. Fill in a form, watch the live preview and download clean HTML files — main page, custom subpages, 404 page, privacy page, sitemap.xml, robots.txt, PWA manifest and icons — ready to upload to any hosting (GitHub Pages, Netlify, Vercel…).</p>
     <p lang="cs">PageZen je bezplatný nástroj pro tvorbu webu nebo malého eshopu bez kódování přímo v prohlížeči. Vyplníš formulář, vidíš živý náhled a stáhneš hotové HTML soubory včetně podstránek, sitemapy, robots.txt a PWA — stačí je nahrát na jakýkoli hosting.</p>
     <p><strong>PageZen needs JavaScript to run. / PageZen potřebuje zapnutý JavaScript.</strong></p>
-    <p><a href="https://synthlucida.com/" style="color:#a48bff;">SYNTHLUCIDA</a></p>
+    <p><a href="https://synthlucida.com/pagezen/free-website-builder.html" style="color:#a48bff;">About PageZen</a> · <a href="https://synthlucida.com/pagezen/tvorba-webu-zdarma.html" lang="cs" style="color:#a48bff;">O PageZenu</a> · <a href="https://synthlucida.com/" style="color:#a48bff;">SYNTHLUCIDA</a></p>
   </div>
 </noscript>
 <div class="app">
@@ -632,6 +632,7 @@
         <button type="button" class="menu-item" id="showGuideBtn" role="menuitem">ℹ️ <span data-t-cs="Návod" data-t-en="Guide"></span></button>
         <button type="button" class="menu-item" id="showManualBtn" role="menuitem">📖 <span data-t-cs="Manuál" data-t-en="Manual"></span></button>
         <button type="button" class="menu-item" id="showArticlesBtn" role="menuitem">📚 <span data-t-cs="Články" data-t-en="Articles"></span></button>
+        <a class="menu-item" id="aboutLandingLink" role="menuitem" href="https://synthlucida.com/pagezen/free-website-builder.html" target="_blank" rel="noopener">🌟 <span data-t-cs="O PageZenu (co všechno umí)" data-t-en="About PageZen (all features)"></span></a>
         <button type="button" class="menu-item" id="showPrivacyBtn" role="menuitem">🔒 <span data-t-cs="Ochrana osobních údajů" data-t-en="Privacy Policy"></span></button>
         <div class="menu-divider"></div>
         <button type="button" class="menu-item" id="resetProjectBtn" role="menuitem">🗑️ <span data-t-cs="Nový projekt" data-t-en="New project"></span></button>
@@ -1797,6 +1798,8 @@ document.getElementById('privacyModalContent').innerHTML = T(PRIVACY_HTML_CS, PR
 (function(){
   const a = document.getElementById('hubBtn');
   if (a) a.href = T('https://synthlucida.com/hub-cz.html', 'https://synthlucida.com/hub.html');
+  const l = document.getElementById('aboutLandingLink');
+  if (l) l.href = T('https://synthlucida.com/pagezen/tvorba-webu-zdarma.html', 'https://synthlucida.com/pagezen/free-website-builder.html');
 })();
 
 
