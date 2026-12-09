@@ -566,7 +566,8 @@
   .pz-sp-title{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.5px;line-height:1.4;color:var(--ui-accent);}
   .pz-sp-text{display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.65;opacity:.92;}
   .pz-sp-text p{margin:0;}
-  .pz-sp-sign{text-align:right;font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:1.5px;color:var(--ui-accent);}
+  .pz-sp-title,.pz-sp-text,.pz-sp-hint,.pz-sp-err{text-align:center;}
+  .pz-sp-sign{text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:1.5px;color:var(--ui-accent);}
   .pz-sp-donate{align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:10px 18px;
     border-radius:10px;border:1px solid var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 16%,transparent);color:var(--ui-text);
     font:600 13px/1 'Inter',sans-serif;text-decoration:none;}
@@ -7883,10 +7884,10 @@ if ('serviceWorker' in navigator) {
     pzSpTitle: t('DĚKUJI ZA POUŽÍVÁNÍ PAGEZENU', 'THANK YOU FOR USING PAGEZEN'),
     pzSpP1: t('Moc děkuji, že používáte PageZen. Nástroj je naprosto zdarma, bez reklam a bez registrace a vyvíjím ho ve svém volném čase.',
               'Thank you so much for using PageZen. The tool is completely free, without ads or sign-up, and I develop it in my free time.'),
-    pzSpP2: t('Pokud se vám PageZen líbí a pomohl vám s vaším webem, budu moc rád za jakýkoli dobrovolný příspěvek – tlačítkem níže nebo přes hrneček kávy ☕ v horní liště.',
-              'If you like PageZen and it helped you with your website, I would be very grateful for any voluntary contribution – via the button below or the coffee cup ☕ in the top bar.'),
+    pzSpP2: t('Pokud se vám líbí, můžete dobrovolně přispět na jeho další vývoj.',
+              'If you like it, you can voluntarily contribute to its further development.'),
     pzSpP3: t('Děkuji za váš čas a přeji hodně radosti s tvorbou webu.', 'Thank you for your time, and I hope you enjoy building your website.'),
-    pzSpDonateLabel: t('Poslat příspěvek', 'Send a contribution'),
+    pzSpDonateLabel: t('Přispět na vývoj', 'Contribute'),
     pzSpHint: t('Pokud nechcete, aby se toto okno znovu zobrazovalo, opište do políčka velkými písmeny text PAGEZEN a potvrďte tlačítkem OK. Stisknete-li jen OK, okno se za 5 minut zobrazí znovu.',
                 "If you don't want this window to appear again, type PAGEZEN in capital letters into the box and confirm with OK. If you press just OK, the window will appear again in 5 minutes."),
     pzSpErr: t('Text nesouhlasí. Opište prosím přesně PAGEZEN velkými písmeny, nebo nechte políčko prázdné a stiskněte OK.',
