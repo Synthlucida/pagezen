@@ -3557,7 +3557,13 @@ function bindIconCropperInputs(){
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
-        state.icons.source = await resizeImageDataUrl(reader.result, 1400);
+        try {
+          state.icons.source = await resizeImageDataUrl(reader.result, 1400);
+        } catch (err) {
+          fileInput.value = '';
+          alert(T("Tenhle soubor se nepodařilo načíst jako obrázek. Zkus jiný (PNG nebo JPG).","This file couldn't be loaded as an image. Try another one (PNG or JPG)."));
+          return;
+        }
         state.iconsCrop = { x: 50, y: 50, zoom: 100 };
         await regenerateIconsFromCrop();
       };
@@ -5855,6 +5861,7 @@ function sharedStyleTag(s){
     overflow-x:hidden;
   }
   h1,h2,h3,.brand,.cta{font-family:${s.fontDisplay};}
+  h1,h2,h3,p,li,.brand,.cta{overflow-wrap:anywhere;}
   a{color:inherit;}
   .hero p a, .card p a, .faq-item p a, .custom-section p a, footer .footer-text a{
     color:var(--accent);text-decoration:underline;text-underline-offset:2px;
