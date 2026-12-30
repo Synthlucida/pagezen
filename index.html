@@ -612,6 +612,7 @@
     </div>
     <div class="topbar-spacer"></div>
     <a class="save-btn home-btn" id="hubBtn" href="https://synthlucida.com/hub.html" data-t-title-cs="Všechny appky SYNTHLUCIDA (hub)" data-t-title-en="All SYNTHLUCIDA apps (hub)">🏠 <span class="btn-label">Hub</span></a>
+    <a class="save-btn home-btn" id="seovipBtn" href="https://synthlucida.com/seovip/seochecker-en.html" data-t-title-cs="SEOVIP – bezplatná SEO kontrola stránky" data-t-title-en="SEOVIP – free SEO check of your page">🔍 <span class="btn-label">SEOVIP</span></a>
     <a class="save-btn pz-donate-btn" id="donateBtn" href="https://uklidnito.gumroad.com/coffee" target="_blank" rel="noopener noreferrer" aria-label="Donate / Buy me a coffee" data-t-title-cs="Podpořit PageZen – kup mi kávu ☕" data-t-title-en="Support PageZen – buy me a coffee ☕"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c-.8 1 .8 1.8 0 3M12 3.5c-.8 1 .8 1.8 0 3"/></svg></a>
     <button class="save-btn" id="undoBtn" data-t-title-cs="Zpět (Ctrl+Z)" data-t-title-en="Undo (Ctrl+Z)" disabled>↶ <span class="btn-label" data-t-cs="Zpět" data-t-en="Undo"></span></button>
     <button class="save-btn" id="redoBtn" data-t-title-cs="Vpřed (Ctrl+Shift+Z)" data-t-title-en="Redo (Ctrl+Shift+Z)" disabled>↷ <span class="btn-label" data-t-cs="Vpřed" data-t-en="Redo"></span></button>
@@ -1799,6 +1800,8 @@ document.getElementById('privacyModalContent').innerHTML = T(PRIVACY_HTML_CS, PR
 (function(){
   const a = document.getElementById('hubBtn');
   if (a) a.href = T('https://synthlucida.com/hub-cz.html', 'https://synthlucida.com/hub.html');
+  const sv = document.getElementById('seovipBtn');
+  if (sv) sv.href = T('https://synthlucida.com/seovip/', 'https://synthlucida.com/seovip/seochecker-en.html');
   const l = document.getElementById('aboutLandingLink');
   if (l) l.href = T('https://synthlucida.com/pagezen/tvorba-webu-zdarma.html', 'https://synthlucida.com/pagezen/free-website-builder.html');
 })();
