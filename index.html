@@ -587,6 +587,9 @@
   .pz-sp-err[hidden]{display:none;}
   .pz-sp-photo{display:block;align-self:center;width:92px;height:92px;object-fit:cover;border-radius:50%;border:1px solid var(--ui-line);}
   @media (max-width:380px){.pz-sp-window{padding:12px 14px 16px;}.pz-sp-text{font-size:12.5px;}.pz-sp-photo{width:80px;height:80px;}}
+  .rp-strip{display:flex;flex:none;align-items:center;background:#7e22ce;font-size:13px;font-weight:600;}
+  .rp-strip a{flex:1;padding:7px 12px 7px 44px;text-align:center;color:#fff;text-decoration:none;}
+  .rp-strip button{width:44px;align-self:stretch;border:0;background:none;color:#fff;cursor:pointer;font-size:14px;}
 </style>
 <!-- GoatCounter – počítadlo návštěv PageZenu (jen appka, do vygenerovaných webů se nedostane) -->
 <script data-goatcounter="https://pagezen.goatcounter.com/count"
@@ -636,6 +639,7 @@
         <button type="button" class="menu-item" id="showArticlesBtn" role="menuitem">📚 <span data-t-cs="Články" data-t-en="Articles"></span></button>
         <a class="menu-item" id="aboutLandingLink" role="menuitem" href="https://synthlucida.com/pagezen/free-website-builder.html" target="_blank" rel="noopener">🌟 <span data-t-cs="O PageZenu (co všechno umí)" data-t-en="About PageZen (all features)"></span></a>
         <a class="menu-item" id="domainsLink" role="menuitem" href="https://synthlucida.com/pagezen/domains-en.html" target="_blank" rel="noopener">🧭 <span data-t-cs="PageZen Domény (je jméno volné?)" data-t-en="PageZen Domains (is your name free?)"></span></a>
+        <a class="menu-item" id="winAppLink" role="menuitem" href="https://uklidnito.gumroad.com/l/pagezen" target="_blank" rel="noopener">🪟 <span data-t-cs="Aplikace pro Windows" data-t-en="Windows app"></span></a>
         <button type="button" class="menu-item" id="showPrivacyBtn" role="menuitem">🔒 <span data-t-cs="Ochrana osobních údajů" data-t-en="Privacy Policy"></span></button>
         <div class="menu-divider"></div>
         <button type="button" class="menu-item" id="resetProjectBtn" role="menuitem">🗑️ <span data-t-cs="Nový projekt" data-t-en="New project"></span></button>
@@ -681,6 +685,17 @@
     </main>
   </div>
 
+  <div class="rp-strip" id="rpStrip"><a href="https://synthlucida.com/player.html" target="_blank" rel="noopener" data-t-cs="🎧 Tvořte web v klidu s RelaxPlayer ↗" data-t-en="🎧 Build your site with RelaxPlayer ↗"></a><button type="button" id="rpClose" aria-label="Zavřít / Close" data-t-title-cs="Skrýt odkaz" data-t-title-en="Hide link">✕</button></div>
+  <script>
+  (function(){
+    var box=document.getElementById('rpStrip'), k='pzHideRp';
+    try{ if(localStorage.getItem(k)) box.remove(); }catch(e){}
+    document.getElementById('rpClose')?.addEventListener('click',function(){
+      box.remove();
+      try{ localStorage.setItem(k,'1'); }catch(e){}
+    });
+  })();
+  </script>
   <div class="app-footer">© 2026 PageZen · <button type="button" id="footerPrivacyBtn" class="footer-link-btn" data-t-cs="Zásady ochrany osobních údajů" data-t-en="Privacy Policy"></button></div>
 </div>
 
@@ -4909,6 +4924,12 @@ function webzenWatermarkHtml(){
   a.target = '_blank'; a.rel = 'noopener';
   a.textContent = 'SYNTHLUCIDA PageZen';
   el.appendChild(a);
+  el.appendChild(document.createElement('br'));
+  var r = document.createElement('a');
+  r.href = 'https://' + host + '/player.html';
+  r.target = '_blank'; r.rel = 'noopener';
+  r.textContent = '🎧 RelaxPlayer – SYNTHLUCIDA';
+  el.appendChild(r);
 })();<\/script>`;
 }
 
